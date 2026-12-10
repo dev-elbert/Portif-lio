@@ -1,3 +1,30 @@
+const themeRoot = document.documentElement;
+const themeToggle = document.querySelector('.theme-toggle');
+const themeColor = document.querySelector('meta[name="theme-color"]');
+let themeTransitionTimer;
+
+function applyTheme(theme, animate = false) {
+  if (animate) {
+    themeRoot.classList.add('theme-transition');
+    clearTimeout(themeTransitionTimer);
+    themeTransitionTimer = setTimeout(() => themeRoot.classList.remove('theme-transition'), 260);
+  }
+  themeRoot.dataset.theme = theme;
+  themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+  themeColor.content = getComputedStyle(themeRoot).getPropertyValue('--paper').trim();
+}
+
+themeToggle.hidden = false;
+applyTheme(themeRoot.dataset.theme);
+themeToggle.addEventListener('click', () => {
+  savedTheme = themeRoot.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(themeKey, savedTheme); } catch {}
+  applyTheme(savedTheme, true);
+});
+systemTheme.addEventListener('change', (event) => {
+  if (!['light', 'dark'].includes(savedTheme)) applyTheme(event.matches ? 'dark' : 'light', true);
+});
+
 const filters = document.querySelector('.filters');
 const filterButtons = Array.from(filters.querySelectorAll('button'));
 const cards = Array.from(document.querySelectorAll('.card'));

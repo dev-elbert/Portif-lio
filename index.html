@@ -10,6 +10,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+    const themeKey = 'elbert-portfolio-theme';
+    let savedTheme;
+    try { savedTheme = localStorage.getItem(themeKey); } catch {}
+    document.documentElement.dataset.theme =
+      ['light', 'dark'].includes(savedTheme) ? savedTheme : systemTheme.matches ? 'dark' : 'light';
+  </script>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -19,7 +27,12 @@
     <div class="shell nav">
       <a class="brand" href="#inicio" aria-label="Elbert Nunes, início"><span class="mark" aria-hidden="true">&lt;/&gt;</span> <span>elbert<span class="accent">.</span></span></a>
       <nav aria-label="Navegação principal"><a href="#projetos">Projetos</a><a href="#sobre">Sobre</a></nav>
-      <a class="nav-git" href="https://github.com/dev-elbert">GitHub <span class="arrow-out" aria-hidden="true"></span></a>
+      <div class="nav-actions">
+        <a class="nav-git" href="https://github.com/dev-elbert">GitHub <span class="arrow-out" aria-hidden="true"></span></a>
+        <button type="button" class="theme-toggle" aria-label="Modo escuro" aria-pressed="false" hidden>
+          <span class="theme-sun" aria-hidden="true">☀</span><span class="theme-moon" aria-hidden="true">☾</span>
+        </button>
+      </div>
     </div>
   </header>
   <main id="conteudo" class="shell">
