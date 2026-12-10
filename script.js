@@ -273,3 +273,15 @@ for (const card of cards) {
     style.setProperty('--tilt-y', `${x * 7}deg`);
   });
 }
+
+const codePanel = document.querySelector('.code-lines');
+let typingDelay = 320;
+for (const line of codePanel.querySelectorAll('div > span')) {
+  const characters = line.textContent.length;
+  const duration = characters * 27;
+  line.style.setProperty('--type-steps', characters);
+  line.style.setProperty('--type-delay', `${typingDelay}ms`);
+  line.style.setProperty('--type-duration', `${duration}ms`);
+  typingDelay += duration + 45;
+}
+codePanel.classList.add('typing');

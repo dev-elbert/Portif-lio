@@ -488,3 +488,15 @@ body::before {
 .footer-links .whatsapp svg { color: var(--whatsapp-ink); }
 .footer-links .instagram svg { color: var(--instagram-ink); }
 .footer-links .social-link:is(:hover, :focus-visible) svg { animation: icon-pop .36s ease-out; }
+
+.code-lines .cursor { margin-inline-start: .3em; }
+@media (prefers-reduced-motion: no-preference) {
+  .code-lines.typing > div > span {
+    animation: type-code var(--type-duration) steps(var(--type-steps), end) var(--type-delay) both;
+  }
+  .code-lines.typing .cursor { animation-delay: calc(var(--type-delay) + var(--type-duration)); }
+}
+@keyframes type-code {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
