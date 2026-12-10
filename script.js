@@ -29,3 +29,91 @@ for (const button of document.querySelectorAll('[data-dialog]')) {
   button.addEventListener('click', () => dialog.showModal());
   dialog.addEventListener('close', () => button.focus());
 }
+
+const githubOwner = 'dev-elbert';
+const featuredRepos = new Set(['dev-elbert', 'flowdesk-react', 'helpdesk-flow']);
+const repoList = document.querySelector('#repo-list');
+const repoStatus = document.querySelector('#repo-status');
+const repoMore = document.querySelector('#repo-more');
+const shownRepos = new Set();
+const pageSize = 30;
+let nextPage = 1;
+
+function projectItem(repo) {
+  const item = document.createElement('li');
+  item.className = 'repo-item';
+
+  const title = document.createElement('h3');
+  const link = document.createElement('a');
+  link.href = `https://github.com/${githubOwner}/${encodeURIComponent(repo.name)}`;
+  link.textContent = repo.name;
+  const arrow = document.createElement('span');
+  arrow.className = 'arrow-out';
+  arrow.setAttribute('aria-hidden', 'true');
+  title.append(link, ' ', arrow);
+  item.append(title);
+
+  if (repo.description) {
+    const description = document.createElement('p');
+    description.textContent = repo.description;
+    item.append(description);
+  }
+
+  if (repo.language) {
+    const tags = document.createElement('p');
+    tags.className = 'tags';
+    const language = document.createElement('span');
+    language.textContent = repo.language;
+    tags.append(language);
+    item.append(tags);
+  }
+
+  return item;
+}
+
+async function loadRepos() {
+  repoMore.disabled = true;
+  repoStatus.textContent = 'Buscando repositórios no GitHub…';
+
+  try {
+    do {
+      const query = new URLSearchParams({
+        type: 'owner', sort: 'created', direction: 'desc',
+        per_page: String(pageSize), page: String(nextPage)
+      });
+      const response = await fetch(`https://api.github.com/users/${githubOwner}/repos?${query}`, {
+        cache: 'no-cache',
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) throw new Error('Falha ao consultar o GitHub');
+      const repos = await response.json();
+      const items = document.createDocumentFragment();
+
+      for (const repo of repos) {
+        const name = repo.name.toLowerCase();
+        if (repo.private || repo.fork || repo.archived || repo.size === 0 ||
+            featuredRepos.has(name) || shownRepos.has(name)) continue;
+
+        shownRepos.add(name);
+        items.append(projectItem(repo));
+      }
+
+      repoList.append(items);
+      nextPage = repos.length < pageSize ? 0 : nextPage + 1;
+    } while (!shownRepos.size && nextPage);
+
+    repoList.hidden = shownRepos.size === 0;
+    repoStatus.textContent = !shownRepos.size ? 'Nenhum repositório adicional no momento.' : '';
+    repoMore.textContent = 'Carregar mais projetos';
+    repoMore.hidden = nextPage === 0;
+  } catch {
+    repoStatus.textContent = 'O GitHub está indisponível no momento. Você também pode abrir a lista pelo link acima.';
+    repoMore.textContent = 'Tentar novamente';
+    repoMore.hidden = false;
+  } finally {
+    repoMore.disabled = false;
+  }
+}
+
+repoMore.addEventListener('click', loadRepos);
+loadRepos();
