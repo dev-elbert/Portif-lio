@@ -125,7 +125,9 @@ async function loadRepos() {
         items.append(projectItem(repo));
       }
 
+      const newItems = Array.from(items.children);
       repoList.append(items);
+      observeEntrance(newItems);
       nextPage = repos.length < pageSize ? 0 : nextPage + 1;
     } while (!shownRepos.size && nextPage);
 
@@ -141,6 +143,65 @@ async function loadRepos() {
     repoMore.disabled = false;
   }
 }
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const revealObserver = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    revealObserver.unobserve(entry.target);
+    if (!reducedMotion.matches) entry.target.classList.add('entering');
+  }
+}, { threshold: .12 }) : null;
+
+function observeEntrance(elements) {
+  elements.forEach((element, index) => {
+    element.style.setProperty('--entrance-delay', `${Math.min(index, 4) * 65}ms`);
+    revealObserver?.observe(element);
+  });
+}
+
+for (const selector of ['.section-head, .about > div', '.cards > .card', '.stack li']) {
+  observeEntrance(Array.from(document.querySelectorAll(selector)));
+}
+
+const header = document.querySelector('.top');
+const progress = document.querySelector('.scroll-progress');
+const sections = Array.from(document.querySelectorAll('main > section'));
+const sectionLinks = new Map(
+  Array.from(header.querySelectorAll('a[href^="#"]'), (link) => [link.hash.slice(1), link])
+);
+let activeLink;
+let scrollFrame;
+
+function updateScroll() {
+  scrollFrame = undefined;
+  const distance = document.documentElement.scrollHeight - innerHeight;
+  const fraction = distance > 0 ? Math.max(0, Math.min(1, scrollY / distance)) : 0;
+  const headerEdge = header.getBoundingClientRect().bottom + 32;
+  let activeSection = sections[0];
+
+  for (const section of sections) {
+    if (section.getBoundingClientRect().top <= headerEdge) activeSection = section;
+  }
+  if (distance > 0 && distance - scrollY <= 2) activeSection = sections.at(-1);
+
+  progress.style.transform = `scaleX(${fraction})`;
+  const link = sectionLinks.get(activeSection.id === 'mais-projetos' ? 'projetos' : activeSection.id);
+  if (link !== activeLink) {
+    activeLink?.removeAttribute('aria-current');
+    link?.setAttribute('aria-current', 'location');
+    activeLink = link;
+  }
+}
+
+function scheduleScrollUpdate() {
+  scrollFrame ??= requestAnimationFrame(updateScroll);
+}
+
+window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
+window.addEventListener('resize', scheduleScrollUpdate);
+if ('ResizeObserver' in window) new ResizeObserver(scheduleScrollUpdate).observe(document.querySelector('main'));
+scheduleScrollUpdate();
 
 repoMore.addEventListener('click', loadRepos);
 loadRepos();
