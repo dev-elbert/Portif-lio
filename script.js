@@ -57,6 +57,32 @@ for (const button of document.querySelectorAll('[data-dialog]')) {
   dialog.addEventListener('close', () => button.focus());
 }
 
+const languageIcons = new Map([
+  ['JavaScript', 'javascript-plain'], ['TypeScript', 'typescript-plain'],
+  ['React', 'react-original'], ['Python', 'python-plain'], ['C++', 'cplusplus-plain'],
+  ['PHP', 'php-plain'], ['HTML', 'html5-plain'], ['CSS', 'css3-plain'],
+  ['Delphi', 'delphi-plain'], ['Git', 'git-plain']
+]);
+
+function languageBadge(name) {
+  const badge = document.createElement('span');
+  const icon = document.createElement('i');
+  const devicon = languageIcons.get(name);
+  icon.className = devicon ? `tech-icon devicon-${devicon} colored`
+    : name === 'SQL' ? 'tech-icon tech-database' : 'tech-icon tech-code';
+  icon.setAttribute('aria-hidden', 'true');
+  badge.append(icon, name);
+  return badge;
+}
+
+for (const tile of document.querySelectorAll('.tech-tile')) {
+  tile.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') tile.classList.add('tooltip-dismissed');
+  });
+  tile.addEventListener('blur', () => tile.classList.remove('tooltip-dismissed'));
+  tile.addEventListener('pointerleave', () => tile.classList.remove('tooltip-dismissed'));
+}
+
 const githubOwner = 'dev-elbert';
 const featuredRepos = new Set(['dev-elbert', 'flowdesk-react', 'helpdesk-flow']);
 const repoList = document.querySelector('#repo-list');
@@ -89,9 +115,7 @@ function projectItem(repo) {
   if (repo.language) {
     const tags = document.createElement('p');
     tags.className = 'tags';
-    const language = document.createElement('span');
-    language.textContent = repo.language;
-    tags.append(language);
+    tags.append(languageBadge(repo.language));
     item.append(tags);
   }
 
@@ -160,7 +184,7 @@ function observeEntrance(elements) {
   });
 }
 
-for (const selector of ['.section-head, .about > div', '.cards > .card', '.stack li']) {
+for (const selector of ['.section-head, .about > div, .stack h3', '.cards > .card', '.stack li']) {
   observeEntrance(Array.from(document.querySelectorAll(selector)));
 }
 

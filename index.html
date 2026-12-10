@@ -18,6 +18,7 @@
     document.documentElement.dataset.theme =
       ['light', 'dark'].includes(savedTheme) ? savedTheme : systemTheme.matches ? 'dark' : 'light';
   </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/devicon@2.17.0/devicon.min.css">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -70,7 +71,7 @@
         <article class="card" data-stack="react" aria-labelledby="react-title">
           <div class="preview lavender"><img src="assets/flowdesk-react.webp" width="1120" height="700" loading="lazy" alt="Painel do FlowDesk 2.0 com gráficos de atendimento e indicadores de chamados"></div>
           <div class="card-body">
-            <p class="tags"><span>React</span><span>TypeScript</span><span>PWA</span></p>
+            <p class="tags"><span><i class="tech-icon devicon-react-original colored" aria-hidden="true"></i>React</span><span><i class="tech-icon devicon-typescript-plain colored" aria-hidden="true"></i>TypeScript</span><span><i class="tech-icon tech-web-app" aria-hidden="true"></i>PWA</span></p>
             <h3 id="react-title">FlowDesk 2.0</h3>
             <p>Painel de suporte com quadro Kanban, gráficos interativos e histórico de chamados. Pode ser instalado e usado offline.</p>
             <div class="card-actions"><a class="button small" href="https://dev-elbert.github.io/flowdesk-react/">Ver demo <span class="arrow-out" aria-hidden="true"></span></a><a class="text-link" href="https://github.com/dev-elbert/flowdesk-react">Código <span class="arrow-out" aria-hidden="true"></span></a><button class="text-link detail" type="button" data-dialog="react-dialog" hidden>Detalhes</button></div>
@@ -79,7 +80,7 @@
         <article class="card" data-stack="vanilla" aria-labelledby="classic-title">
           <div class="preview mint"><img src="assets/helpdesk-flow.webp" width="1120" height="700" loading="lazy" alt="Painel do FlowDesk clássico com filtros e uma tabela de chamados fictícios"></div>
           <div class="card-body">
-            <p class="tags"><span>JavaScript</span><span>HTML</span><span>CSS</span></p>
+            <p class="tags"><span><i class="tech-icon devicon-javascript-plain colored" aria-hidden="true"></i>JavaScript</span><span><i class="tech-icon devicon-html5-plain colored" aria-hidden="true"></i>HTML</span><span><i class="tech-icon devicon-css3-plain colored" aria-hidden="true"></i>CSS</span></p>
             <h3 id="classic-title">FlowDesk clássico</h3>
             <p>Primeira versão da central de atendimento, com cadastro de chamados, busca, filtros e exportação em CSV.</p>
             <div class="card-actions"><a class="button small" href="https://dev-elbert.github.io/helpdesk-flow/">Ver demo <span class="arrow-out" aria-hidden="true"></span></a><a class="text-link" href="https://github.com/dev-elbert/helpdesk-flow">Código <span class="arrow-out" aria-hidden="true"></span></a><button class="text-link detail" type="button" data-dialog="classic-dialog" hidden>Detalhes</button></div>
@@ -98,7 +99,22 @@
     </section>
     <section id="sobre" class="section about" aria-labelledby="about-title">
       <div><h2 id="about-title">Sobre mim<span class="accent">.</span></h2><p>Sou desenvolvedor de software, estou sempre aprendendo novas tecnologias e gosto de transformar problemas do dia a dia em soluções práticas. Estou aberto a colaborar em novos projetos.</p></div>
-      <div class="stack"><h3>Tecnologias</h3><ul><li>JavaScript</li><li>TypeScript</li><li>React</li><li>HTML</li><li>CSS</li><li>SQL</li><li>Delphi</li><li>Git</li></ul></div>
+      <section class="stack" aria-labelledby="stack-title">
+        <h3 id="stack-title">Tecnologias</h3>
+        <ul class="tech-grid">
+          <li><span class="tech-tile" tabindex="0" aria-describedby="tech-javascript-plain"><i class="tech-icon devicon-javascript-plain colored" aria-hidden="true"></i><span>JavaScript</span><span id="tech-javascript-plain" role="tooltip" class="tech-tooltip">Linguagem para aplicações web</span></span></li>
+          <li><span class="tech-tile" tabindex="0" aria-describedby="tech-typescript-plain"><i class="tech-icon devicon-typescript-plain colored" aria-hidden="true"></i><span>TypeScript</span><span id="tech-typescript-plain" role="tooltip" class="tech-tooltip">JavaScript com tipagem estática</span></span></li>
+          <li><span class="tech-tile" tabindex="0" aria-describedby="tech-react-original"><i class="tech-icon devicon-react-original colored" aria-hidden="true"></i><span>React</span><span id="tech-react-original" role="tooltip" class="tech-tooltip">Biblioteca para interfaces</span></span></li>
+          <li><span class="tech-tile" tabindex="0" aria-describedby="tech-python-plain"><i class="tech-icon devicon-python-plain colored" aria-hidden="true"></i><span>Python</span><span id="tech-python-plain" role="tooltip" class="tech-tooltip">Linguagem de propósito geral</span></span></li>
+          <li><span class="tech-tile" tabindex="0" aria-describedby="tech-cplusplus-plain"><i class="tech-icon devicon-cplusplus-plain colored" aria-hidden="true"></i><span>C++</span><span id="tech-cplusplus-plain" role="tooltip" class="tech-tooltip">Linguagem compilada de propósito geral</span></span></li>
+          <li><span class="tech-tile" tabindex="0" aria-describedby="tech-php-plain"><i class="tech-icon devicon-php-plain colored" aria-hidden="true"></i><span>PHP</span><span id="tech-php-plain" role="tooltip" class="tech-tooltip">Linguagem para desenvolvimento web</span></span></li>
+          <li><span class="tech-tile" tabindex="0" aria-describedby="tech-database"><i class="tech-icon tech-database" aria-hidden="true"></i><span>SQL</span><span id="tech-database" role="tooltip" class="tech-tooltip">Linguagem para bancos de dados relacionais</span></span></li>
+          <li><span class="tech-tile" tabindex="0" aria-describedby="tech-html5-plain"><i class="tech-icon devicon-html5-plain colored" aria-hidden="true"></i><span>HTML</span><span id="tech-html5-plain" role="tooltip" class="tech-tooltip">Marcação para páginas web</span></span></li>
+          <li><span class="tech-tile" tabindex="0" aria-describedby="tech-css3-plain"><i class="tech-icon devicon-css3-plain colored" aria-hidden="true"></i><span>CSS</span><span id="tech-css3-plain" role="tooltip" class="tech-tooltip">Estilos para páginas web</span></span></li>
+          <li><span class="tech-tile" tabindex="0" aria-describedby="tech-delphi-plain"><i class="tech-icon devicon-delphi-plain colored" aria-hidden="true"></i><span>Delphi</span><span id="tech-delphi-plain" role="tooltip" class="tech-tooltip">Ambiente para desenvolvimento de aplicações</span></span></li>
+          <li><span class="tech-tile" tabindex="0" aria-describedby="tech-git-plain"><i class="tech-icon devicon-git-plain colored" aria-hidden="true"></i><span>Git</span><span id="tech-git-plain" role="tooltip" class="tech-tooltip">Controle de versão</span></span></li>
+        </ul>
+      </section>
     </section>
   </main>
   <footer class="shell footer"><span>Elbert Nunes</span><a href="https://github.com/dev-elbert">Ver perfil no GitHub <span class="arrow-out" aria-hidden="true"></span></a><a href="#inicio">Voltar ao topo ↑</a></footer>
