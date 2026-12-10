@@ -66,8 +66,10 @@
   --ambient-mint: #b3eadc50;
   --spotlight: #c19aff54;
   --small-ink: #fff;
-  --tech-filter: grayscale(1) brightness(.58);
-  --icon-plate: #281a39;
+  --icon-plate-light: #fbf8ff;
+  --icon-plate-dark: #281a39;
+  --whatsapp-ink: #087d46;
+  --instagram-ink: #ba2862;
   --tooltip-bg: #271a3d;
   --tooltip-ink: #fff;
   --display: 'Space Grotesk', 'Trebuchet MS', sans-serif;
@@ -84,8 +86,8 @@
   --ambient-mint: #398b7430;
   --spotlight: #a77ff24f;
   --small-ink: #25153a;
-  --tech-filter: grayscale(1) brightness(1.95);
-  --icon-plate: #160f24;
+  --whatsapp-ink: #33df83;
+  --instagram-ink: #ff78ac;
   --tooltip-bg: #e3d5f9;
   --tooltip-ink: #26173b;
   --focus: #bda1ff;
@@ -419,17 +421,23 @@ body::before {
   font-size: 1rem;
   font-style: normal;
   line-height: 1;
-  filter: var(--tech-filter);
-  transition: filter .2s, transform .2s, background-color .2s;
+  transition: transform .2s ease-out;
+}
+.tech-icon.colored { background: var(--icon-plate-light); }
+.tech-icon:is(.devicon-javascript-plain, .devicon-react-original) {
+  background: var(--icon-plate-dark);
 }
 .tech-tile .tech-icon { font-size: 1.65rem; }
 :is(.tech-tile:focus-visible, .tech-tile:hover, .tags > span:hover) > .tech-icon {
-  background: var(--icon-plate);
-  filter: none;
   transform: scale(1.12);
+  animation: icon-pop .36s ease-out;
 }
 .tech-database, .tech-web-app, .tech-code { color: var(--accent); }
-:is(.tech-tile:focus-visible, .tech-tile:hover, .tags > span:hover) > :is(.tech-database, .tech-web-app, .tech-code) { color: var(--hero-accent); }
+@keyframes icon-pop {
+  0% { transform: scale(1); }
+  50% { transform: translateY(-3px) rotate(-7deg) scale(1.2); }
+  100% { transform: scale(1.12); }
+}
 .tech-database::before, .tech-web-app::before, .tech-code::before {
   content: '';
   width: .96em;
@@ -465,3 +473,19 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   :is(.tech-tile:focus-visible, .tech-tile:hover, .tags > span:hover) > .tech-icon { transform: none; }
 }
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+.footer-links .social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+}
+.footer-links .whatsapp svg { color: var(--whatsapp-ink); }
+.footer-links .instagram svg { color: var(--instagram-ink); }
+.footer-links .social-link:is(:hover, :focus-visible) svg { animation: icon-pop .36s ease-out; }
