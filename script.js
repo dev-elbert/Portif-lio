@@ -201,7 +201,8 @@ function updateScroll() {
   scrollFrame = undefined;
   const distance = document.documentElement.scrollHeight - innerHeight;
   const fraction = distance > 0 ? Math.max(0, Math.min(1, scrollY / distance)) : 0;
-  const headerEdge = header.getBoundingClientRect().bottom + 32;
+  const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const headerEdge = Math.max(header.getBoundingClientRect().bottom, scrollPadding) + 8;
   let activeSection = sections[0];
 
   for (const section of sections) {
