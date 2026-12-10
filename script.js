@@ -25,6 +25,7 @@ systemTheme.addEventListener('change', (event) => {
   if (!['light', 'dark'].includes(savedTheme)) applyTheme(event.matches ? 'dark' : 'light', true);
 });
 
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const filters = document.querySelector('.filters');
 const filterButtons = Array.from(filters.querySelectorAll('button'));
 const cards = Array.from(document.querySelectorAll('.card'));
@@ -33,7 +34,10 @@ const status = document.querySelector('#filter-status');
 filters.hidden = false;
 filters.addEventListener('click', (event) => {
   const button = event.target.closest('[data-filter]');
-  if (!button) return;
+  if (!button || button.getAttribute('aria-pressed') === 'true') return;
+
+  const previous = new Map(cards.filter((card) => !card.hidden).map((card) => [card, card.getBoundingClientRect()]));
+  for (const card of cards) card.getAnimations().filter((animation) => animation.id === 'filter-motion').forEach((animation) => animation.cancel());
 
   for (const option of filterButtons) {
     option.setAttribute('aria-pressed', String(option === button));
@@ -41,20 +45,45 @@ filters.addEventListener('click', (event) => {
 
   const filter = button.dataset.filter;
   for (const card of cards) {
-    card.hidden = filter !== 'all' && card.dataset.stack !== filter;
+    card.hidden = filter !== 'all' && !card.dataset.stack.split(' ').includes(filter);
   }
 
-  const count = cards.filter((card) => !card.hidden).length;
+  const visible = cards.filter((card) => !card.hidden);
+  if (!reducedMotion.matches) {
+    for (const card of visible) {
+      const start = previous.get(card);
+      const end = card.getBoundingClientRect();
+      const x = start ? start.left - end.left : 0;
+      const y = start ? start.top - end.top : 12;
+      const animation = card.animate([
+        { translate: `${x}px ${y}px`, opacity: start && (x || y) ? 1 : .55 },
+        { translate: '0 0', opacity: 1 }
+      ], { duration: 280, easing: 'ease-out' });
+      animation.id = 'filter-motion';
+    }
+  }
+  const count = visible.length;
   status.textContent = count === 1 ? '1 projeto exibido' : `${count} projetos exibidos`;
 });
 
-for (const button of document.querySelectorAll('[data-dialog]')) {
-  const dialog = document.getElementById(button.dataset.dialog);
-  if (typeof dialog.showModal !== 'function') continue;
-
+function bindProjectDialog(card, button, dialog, prepare = () => {}) {
+  if (typeof dialog.showModal !== 'function') return;
   button.hidden = false;
-  button.addEventListener('click', () => dialog.showModal());
-  dialog.addEventListener('close', () => button.focus());
+  card.classList.add('project-interactive');
+
+  function open() {
+    prepare();
+    dialog.showModal();
+    dialog.addEventListener('close', () => button.focus(), { once: true });
+  }
+  button.addEventListener('click', open);
+  card.addEventListener('click', (event) => {
+    if (!event.target.closest('a, button')) open();
+  });
+}
+
+for (const button of document.querySelectorAll('[data-dialog]')) {
+  bindProjectDialog(button.closest('.card'), button, document.getElementById(button.dataset.dialog));
 }
 
 const languageIcons = new Map([
@@ -119,6 +148,29 @@ function projectItem(repo) {
     item.append(tags);
   }
 
+  const details = document.createElement('button');
+  details.type = 'button';
+  details.className = 'text-link repo-details';
+  details.textContent = 'Detalhes';
+  details.hidden = true;
+  item.append(details);
+  bindProjectDialog(item, details, document.querySelector('#repo-dialog'), () => {
+    document.querySelector('#repo-dialog-title').textContent = repo.name;
+    document.querySelector('#repo-dialog-description').textContent = repo.description || 'Repositório público no GitHub.';
+    document.querySelector('#repo-dialog-code').href = link.href;
+    const demo = document.querySelector('#repo-dialog-demo');
+    demo.hidden = true;
+    demo.removeAttribute('href');
+    if (repo.homepage) {
+      try {
+        const url = new URL(repo.homepage);
+        if (url.protocol === 'https:' || url.protocol === 'http:') {
+          demo.href = url.href;
+          demo.hidden = false;
+        }
+      } catch {}
+    }
+  });
   return item;
 }
 
@@ -168,7 +220,6 @@ async function loadRepos() {
   }
 }
 
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const revealObserver = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
@@ -184,7 +235,7 @@ function observeEntrance(elements) {
   });
 }
 
-for (const selector of ['.section-head, .about > div, .stack h3', '.cards > .card', '.stack li']) {
+for (const selector of ['.section-head, .about > div, .stack h3', '.cards > .card', '.stack li', '.timeline li']) {
   observeEntrance(Array.from(document.querySelectorAll(selector)));
 }
 
@@ -211,7 +262,7 @@ function updateScroll() {
   if (distance > 0 && distance - scrollY <= 2) activeSection = sections.at(-1);
 
   progress.style.transform = `scaleX(${fraction})`;
-  const link = sectionLinks.get(activeSection.id === 'mais-projetos' ? 'projetos' : activeSection.id);
+  const link = sectionLinks.get(activeSection.id === 'mais-projetos' ? 'projetos' : activeSection.id === 'experiencia' ? 'sobre' : activeSection.id);
   if (link !== activeLink) {
     activeLink?.removeAttribute('aria-current');
     link?.setAttribute('aria-current', 'location');
@@ -286,3 +337,91 @@ for (const line of codePanel.querySelectorAll('div > span')) {
   typingDelay += duration + 45;
 }
 codePanel.classList.add('typing');
+
+const roles = ['Desenvolvedor de software', 'Desenvolvedor web', 'Desenvolvedor front-end'];
+const heroRole = document.querySelector('#hero-role');
+const roleToggle = document.querySelector('#role-toggle');
+let roleIndex = 0;
+let roleLength = roles[0].length;
+let deletingRole = true;
+let rolesPaused = false;
+let roleTimer;
+
+function typeRole() {
+  if (reducedMotion.matches || document.hidden || rolesPaused) return;
+  roleLength += deletingRole ? -1 : 1;
+  heroRole.textContent = roles[roleIndex].slice(0, roleLength);
+  if (roleLength === 0) {
+    roleIndex = (roleIndex + 1) % roles.length;
+    deletingRole = false;
+  } else if (roleLength === roles[roleIndex].length) {
+    deletingRole = true;
+    roleTimer = setTimeout(typeRole, 1800);
+    return;
+  }
+  roleTimer = setTimeout(typeRole, deletingRole ? 36 : 55);
+}
+
+const pageTitle = document.title;
+function updateRolePlayback() {
+  clearTimeout(roleTimer);
+  roleToggle.hidden = reducedMotion.matches;
+  if (reducedMotion.matches) {
+    roleIndex = 0;
+    roleLength = roles[0].length;
+    deletingRole = true;
+    heroRole.textContent = roles[0];
+  } else if (!rolesPaused && !document.hidden) {
+    roleTimer = setTimeout(typeRole, 1600);
+  }
+}
+
+roleToggle.addEventListener('click', () => {
+  rolesPaused = !rolesPaused;
+  roleToggle.textContent = rolesPaused ? '▶' : 'Ⅱ';
+  roleToggle.setAttribute('aria-label', rolesPaused ? 'Retomar animação dos cargos' : 'Pausar animação dos cargos');
+  if (rolesPaused) {
+    heroRole.textContent = roles[roleIndex];
+    roleLength = roles[roleIndex].length;
+    deletingRole = true;
+  }
+  updateRolePlayback();
+});
+reducedMotion.addEventListener('change', updateRolePlayback);
+document.addEventListener('visibilitychange', () => {
+  document.title = document.hidden ? 'Até logo! · Elbert Nunes' : pageTitle;
+  updateRolePlayback();
+});
+updateRolePlayback();
+
+const emailLink = document.querySelector('#email-link');
+const copyEmail = document.querySelector('#copy-email');
+const copyStatus = document.querySelector('#copy-status');
+let copyTimer;
+if (navigator.clipboard?.writeText) {
+  copyEmail.hidden = false;
+  copyEmail.addEventListener('click', async () => {
+    clearTimeout(copyTimer);
+    try {
+      await navigator.clipboard.writeText(emailLink.getAttribute('href').slice('mailto:'.length));
+      copyStatus.textContent = 'E-mail copiado!';
+    } catch {
+      copyStatus.textContent = 'Não foi possível copiar. Use o link E-mail.';
+    }
+    copyTimer = setTimeout(() => { copyStatus.textContent = ''; }, 3500);
+  });
+}
+
+const konamiDialog = document.querySelector('#konami-dialog');
+const konamiKeys = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+const recentKeys = [];
+document.addEventListener('keydown', (event) => {
+  if (event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
+      event.target.closest('input, textarea, select, [contenteditable], dialog')) return;
+  recentKeys.push(event.key.length === 1 ? event.key.toLowerCase() : event.key);
+  if (recentKeys.length > konamiKeys.length) recentKeys.shift();
+  if (recentKeys.length === konamiKeys.length && recentKeys.every((key, i) => key === konamiKeys[i])) {
+    recentKeys.length = 0;
+    if (!document.querySelector('dialog[open]') && typeof konamiDialog.showModal === 'function') konamiDialog.showModal();
+  }
+});
