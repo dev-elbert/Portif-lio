@@ -205,3 +205,47 @@ scheduleScrollUpdate();
 
 repoMore.addEventListener('click', loadRepos);
 loadRepos();
+
+const pointerEffects = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+
+function trackPointer(bounds, target, update) {
+  let pointerFrame;
+  function reset() {
+    if (pointerFrame !== undefined) cancelAnimationFrame(pointerFrame);
+    pointerFrame = undefined;
+    target.classList.remove('pointer-active');
+    target.style.removeProperty('--spot-x');
+    target.style.removeProperty('--spot-y');
+    target.style.removeProperty('--tilt-x');
+    target.style.removeProperty('--tilt-y');
+  }
+
+  bounds.addEventListener('pointermove', (event) => {
+    if (!pointerEffects.matches || event.pointerType !== 'mouse') return;
+    if (pointerFrame !== undefined) cancelAnimationFrame(pointerFrame);
+    pointerFrame = requestAnimationFrame(() => {
+      pointerFrame = undefined;
+      const rect = bounds.getBoundingClientRect();
+      const x = Math.max(-.5, Math.min(.5, (event.clientX - rect.left) / rect.width - .5));
+      const y = Math.max(-.5, Math.min(.5, (event.clientY - rect.top) / rect.height - .5));
+      update(target.style, x, y, rect);
+      target.classList.add('pointer-active');
+    });
+  }, { passive: true });
+  bounds.addEventListener('pointerleave', reset);
+  bounds.addEventListener('pointercancel', reset);
+  pointerEffects.addEventListener('change', reset);
+}
+
+const hero = document.querySelector('.hero');
+trackPointer(hero, hero, (style, x, y, rect) => {
+  style.setProperty('--spot-x', `${x * rect.width * .8}px`);
+  style.setProperty('--spot-y', `${y * rect.height * .8}px`);
+});
+
+for (const card of cards) {
+  trackPointer(card, card, (style, x, y) => {
+    style.setProperty('--tilt-x', `${-y * 7}deg`);
+    style.setProperty('--tilt-y', `${x * 7}deg`);
+  });
+}
